@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!--
+	NOTES:
+	1. All tokens are represented by '$' sign in the template.
+	2. You can write your code only wherever mentioned.
+	3. All occurrences of existing tokens will be replaced by their appropriate values.
+	4. Blank lines will be removed automatically.
+	5. Remove unnecessary comments before creating your template.
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="authoring-tool" content="Adobe_Animate_CC">
+<title>Project2</title>
+<!-- write your code here -->
+<script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
+<script src="Project2.js"></script>
+<script>
+var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
+
+let positionsReady = false;
+
+let bgStartY;
+let firstDocStartY;
+let secondDocStartY;
+let thirdDocStartY;
+let fourthDocStartY;
+let fifthDocStartY;
+
+function setupParallaxPositions() {
+    if (!exportRoot || positionsReady) return;
+
+    bgStartY = exportRoot.Background.y;
+    firstDocStartY = exportRoot.FirstDoc.y;
+    secondDocStartY = exportRoot.SecondDoc.y;
+    thirdDocStartY = exportRoot.ThirdDoc.y;
+    fourthDocStartY = exportRoot.FourthDoc.y;
+    fifthDocStartY = exportRoot.FifthDoc.y;
+
+    positionsReady = true;
+}
+
+function runParallaxScroll() {
+    if (!exportRoot || !positionsReady) return;
+
+    const scrollY = window.scrollY;
+
+    exportRoot.Background.y = bgStartY - (scrollY * 0.35);
+
+    exportRoot.FirstDoc.y = firstDocStartY - (scrollY * 1);
+    exportRoot.SecondDoc.y = secondDocStartY - (scrollY * 1);
+    exportRoot.ThirdDoc.y = thirdDocStartY - (scrollY * 1);
+    exportRoot.FourthDoc.y = fourthDocStartY - (scrollY * 1);
+    exportRoot.FifthDoc.y = fifthDocStartY - (scrollY * 1);
+
+    stage.update();
+}
+
+window.addEventListener("scroll", runParallaxScroll);
+
+function setupReveal(target, name) {
+    if (!target) {
+        console.log("Missing reveal target:", name);
+        return;
+    }
+
+    let opened = false;
+
+    target.cursor = "pointer";
+	target.mouseEnabled = true;
+
+    target.addEventListener("mousedown", function() {
+        console.log("Clicked:", name);
+        if (opened) return;
+        opened = true;
+        target.gotoAndStop(1);
+        stage.update();
+    });
+}
+
+function setupAnimatedReveal(target, name) {
+    if (!target) {
+        console.log("Missing animated target:", name);
+        return;
+    }
+
+    let opened = false;
+
+    target.cursor = "pointer";
+	target.mouseEnabled = true;
+
+    target.addEventListener("mousedown", function() {
+        console.log("Clicked animated:", name);
+        if (opened) return;
+        opened = true;
+        target.gotoAndPlay(1);
+        stage.update();
+    });
+}
+
+function init() {
+	canvas = document.getElementById("canvas");
+	anim_container = document.getElementById("animation_container");
+	dom_overlay_container = document.getElementById("dom_overlay_container");
+	var comp=AdobeAn.getComposition("BD15D1C9E4F7954FAFEBD1A6454B5E37");
+	var lib=comp.getLibrary();
+	var loader = new createjs.LoadQueue(false);
+	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
+	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
+	var lib=comp.getLibrary();
+	loader.loadManifest(lib.properties.manifest);
+}
+function handleFileLoad(evt, comp) {
+	var images=comp.getImages();	
+	if (evt && (evt.item.type == "image")) { images[evt.item.id] = evt.result; }	
+}
+function handleComplete(evt,comp) {
+	//This function is always called, irrespective of the content. You can use the variable "stage" after it is created in token create_stage.
+	var lib=comp.getLibrary();
+	var ss=comp.getSpriteSheet();
+	var queue = evt.target;
+	var ssMetadata = lib.ssMetadata;
+	for(i=0; i<ssMetadata.length; i++) {
+		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
+	}
+	exportRoot = new lib.Project2();
+	stage = new lib.Stage(canvas);
+	stage.enableMouseOver(10);
+	//Registers the "tick" event listener.
+	fnStartAnimation = function() {
+		stage.addChild(exportRoot);
+		createjs.Ticker.framerate = lib.properties.fps;
+		createjs.Ticker.addEventListener("tick", stage);
+	}	    
+	//Code to support hidpi screens and responsive scaling.
+	AdobeAn.makeResponsive(false,'both',false,1,[canvas,anim_container,dom_overlay_container]);	
+	AdobeAn.compositionLoaded(lib.properties.id);
+	fnStartAnimation();
+	setupParallaxPositions();
+    runParallaxScroll();
+
+	setupReveal(exportRoot.FirstDoc.Tape1, "FirstDoc.Tape1");
+	setupReveal(exportRoot.FirstDoc.Tape2, "FirstDoc.Tape2");
+	setupReveal(exportRoot.FirstDoc.Tape3, "FirstDoc.Tape3");
+	setupReveal(exportRoot.FirstDoc.Tape4, "FirstDoc.Tape4");
+	setupReveal(exportRoot.FirstDoc.Tape5, "FirstDoc.Tape5");
+
+	setupReveal(exportRoot.SecondDoc.Charisma, "SecondDoc.Charisma");
+	setupReveal(exportRoot.SecondDoc.Glove, "SecondDoc.Glove");
+
+	setupReveal(exportRoot.ThirdDoc.Redacted1, "ThirdDoc.Redacted1");
+	setupReveal(exportRoot.ThirdDoc.Redacted2, "ThirdDoc.Redacted2");
+	setupReveal(exportRoot.ThirdDoc.Redacted3, "ThirdDoc.Redacted3");
+	setupReveal(exportRoot.ThirdDoc.Redacted4, "ThirdDoc.Redacted4");
+
+	setupAnimatedReveal(exportRoot.FourthDoc.Phone, "FourthDoc.Phone");
+	
+	setupAnimatedReveal(exportRoot.FirstDoc.CoffeeCup, "FirstDoc.CoffeeCup");
+
+	setupAnimatedReveal(exportRoot.FifthDoc.Glasses, "FifthDoc.Glasses");
+}
+</script>
+<style>
+body {
+    margin: 0;
+    padding: 20px 0;
+    background: #1a1a1a;
+    display: flex;
+    justify-content: center;
+}
+
+#animation_container {
+    position: relative;
+    width: min(100vw, 1000px);
+    background-color: rgba(255, 255, 255, 1);
+}
+
+#canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    position: relative;
+}
+
+#dom_overlay_container {
+    display: none;
+}
+</style>
+</head>
+<body onload="init();" style="margin:0px;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:2480px; height:8192px">
+		<canvas id="canvas" width="2480" height="8192" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:2480px; height:8192px; position: absolute; left: 0px; top: 0px; display: block;">
+		</div>
+	</div>
+</body>
+</html>
